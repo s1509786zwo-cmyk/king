@@ -1,0 +1,20 @@
+{
+  "name": "kingdoms-rise-fall",
+  "version": "1.0.0",
+  "description": "KINGDOMS — 王国の興亡 — medieval fantasy kingdom simulation game",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --bind 0.0.0.0",
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/test.mjs && node scripts/test-ui.mjs",
+    "lint": "eslint --no-eslintrc -c scripts/eslintrc.json js",
+    "playtest": "node scripts/playtest.mjs",
+    "shot": "node scripts/shot.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "eslint": "8.57.1",
+    "jsdom": "^25.0.1"
+  }
+}

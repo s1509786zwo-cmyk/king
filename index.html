@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1408">
+<title>KINGDOMS — 王国の興亡 —</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="fx-overlay"></div>
+
+<div id="ui">
+
+  <!-- ═══════════ タイトル画面 ═══════════ -->
+  <div id="screen-title" class="screen">
+    <div class="title-bg"></div>
+    <div class="title-shade"></div>
+    <div class="title-wrap">
+      <div class="title-crest">
+        <svg viewBox="0 0 120 120" class="crest-svg">
+          <path d="M60 6 L72 30 L98 24 L90 50 L114 62 L90 74 L98 100 L72 94 L60 118 L48 94 L22 100 L30 74 L6 62 L30 50 L22 24 L48 30 Z"
+                fill="none" stroke="#e8c86a" stroke-width="3"/>
+          <circle cx="60" cy="62" r="30" fill="#2a1f0e" stroke="#e8c86a" stroke-width="2"/>
+          <path d="M44 74 L44 58 L52 66 L60 52 L68 66 L76 58 L76 74 Z" fill="#e8c86a"/>
+          <rect x="44" y="74" width="32" height="5" rx="1" fill="#e8c86a"/>
+        </svg>
+      </div>
+      <h1 class="game-title">KINGDOMS</h1>
+      <div class="game-sub"><span class="sub-line"></span>王 国 の 興 亡 <span class="sub-line"></span></div>
+      <nav class="title-menu">
+        <button class="btn title-btn" id="btn-new"><span class="tb-en">NEW GAME</span><span class="tb-jp">新しい王国を建てる</span></button>
+        <button class="btn title-btn" id="btn-continue"><span class="tb-en">CONTINUE</span><span class="tb-jp">続きから再開する</span></button>
+        <button class="btn title-btn" id="btn-load"><span class="tb-en">LOAD GAME</span><span class="tb-jp">セーブデータを読み込む</span></button>
+        <button class="btn title-btn" id="btn-settings"><span class="tb-en">SETTINGS</span><span class="tb-jp">設定</span></button>
+      </nav>
+      <div class="title-ver">KINGDOMS v1.0.0 — セーブデータは自動保存されます</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 王国創設画面 ═══════════ -->
+  <div id="screen-new" class="screen hidden">
+    <div class="title-bg dim"></div>
+    <div class="form-wrap">
+      <div class="form-head">
+        <button class="btn ghost back-btn" id="new-back">← 戻る</button>
+        <h2>王国の創設</h2>
+        <div class="form-sub">あなたの領地に、最初の石を据える。</div>
+      </div>
+      <div class="form-grid">
+        <section class="card">
+          <h3>王国の名前</h3>
+          <input type="text" id="inp-kingdom" class="text-input" maxlength="18" placeholder="王国名を入力">
+          <button class="btn tiny" id="btn-rand-name">🎲 ランダム</button>
+        </section>
+
+        <section class="card">
+          <h3>国旗のデザイン</h3>
+          <div class="flag-editor">
+            <canvas id="flag-preview" width="180" height="120"></canvas>
+            <div class="flag-controls">
+              <label>地の色
+                <input type="color" id="flag-c1" value="#1d4e89">
+              </label>
+              <label>図案の色
+                <input type="color" id="flag-c2" value="#f2d06b">
+              </label>
+              <label>柄
+                <select id="flag-pattern"></select>
+              </label>
+              <label>紋章
+                <select id="flag-emblem"></select>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>国のカラー <small>（UI・軍旗の色）</small></h3>
+          <div class="color-row" id="nation-colors"></div>
+        </section>
+
+        <section class="card">
+          <h3>地形の種類</h3>
+          <div class="option-row" id="terrain-options"></div>
+        </section>
+
+        <section class="card">
+          <h3>難易度</h3>
+          <div class="option-row" id="diff-options"></div>
+        </section>
+
+        <section class="card summary-card">
+          <h3>開拓の条件</h3>
+          <ul class="start-list" id="start-list"></ul>
+        </section>
+      </div>
+      <div class="form-foot">
+        <button class="btn primary big" id="btn-start-game">⚔ 王国を創設する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ロード画面 ═══════════ -->
+  <div id="screen-load" class="screen hidden">
+    <div class="title-bg dim"></div>
+    <div class="form-wrap narrow">
+      <div class="form-head">
+        <button class="btn ghost back-btn" id="load-back">← 戻る</button>
+        <h2>ロードゲーム</h2>
+        <div class="form-sub">王国の記録は、傷つかない。旧バージョンのデータも自動で引き継がれます。</div>
+      </div>
+      <div id="load-slots" class="slot-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 設定画面 ═══════════ -->
+  <div id="screen-settings" class="screen hidden">
+    <div class="title-bg dim"></div>
+    <div class="form-wrap narrow">
+      <div class="form-head">
+        <button class="btn ghost back-btn" id="set-back">← 戻る</button>
+        <h2>設定</h2>
+      </div>
+      <div class="settings-list">
+        <div class="set-row">
+          <div><b>描画品質</b><small>粒子・影・水面アニメの密度</small></div>
+          <div class="seg" id="set-quality">
+            <button data-v="low">低</button><button data-v="med">中</button><button data-v="high">高</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b>既定の速度</b><small>ゲーム開始時の時間速度</small></div>
+          <div class="seg" id="set-speed">
+            <button data-v="0">⏸</button><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b>自動保存</b><small>一定間隔で現在の王国を保存</small></div>
+          <div class="seg" id="set-autosave">
+            <button data-v="0">切</button><button data-v="7">7日毎</button><button data-v="14">14日毎</button><button data-v="30">30日毎</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b>効果音</b><small>クリック・建設・通知の音</small></div>
+          <div class="seg" id="set-sound">
+            <button data-v="0">切</button><button data-v="1">小</button><button data-v="2">中</button><button data-v="3">大</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b>表示ヒント</b><small>画面下部の操作ガイド</small></div>
+          <div class="seg" id="set-hints">
+            <button data-v="1">ON</button><button data-v="0">OFF</button>
+          </div>
+        </div>
+        <div class="set-row danger-row">
+          <div><b>全セーブデータの削除</b><small>この端末の保存王国をすべて消去します</small></div>
+          <button class="btn danger" id="btn-wipe-saves">削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ゲームHUD ═══════════ -->
+  <div id="hud" class="hidden">
+    <div id="topbar">
+      <div id="kingdom-chip" class="chip" data-tip="王国の概要">
+        <canvas id="chip-flag" width="42" height="28"></canvas>
+        <div class="kc-text">
+          <b id="chip-name">王国</b>
+          <small id="chip-age">開拓時代</small>
+        </div>
+      </div>
+      <div id="res-bar"></div>
+      <div id="date-chip" class="chip" data-tip="暦・季節・時刻">
+        <div id="season-icon">🌸</div>
+        <div class="dc-text">
+          <b id="date-text">第1年 春 1日</b>
+          <small id="clock-text">朝 — 0:00</small>
+        </div>
+      </div>
+    </div>
+
+    <div id="leftbar"></div>
+
+    <div id="rightbar">
+      <div id="quest-box" class="rbox hidden">
+        <div class="rbox-head">👑 目標</div>
+        <div id="quest-list"></div>
+      </div>
+      <div id="warn-box" class="rbox hidden">
+        <div class="rbox-head">⚠ 警告</div>
+        <div id="warn-list"></div>
+      </div>
+      <div id="notif-box" class="rbox">
+        <div class="rbox-head">📜 記録</div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+
+    <div id="bottombar">
+      <div id="speed-controls">
+        <button class="sbtn" id="spd-0" data-tip="時間停止 (Space)">⏸</button>
+        <button class="sbtn active" id="spd-1" data-tip="通常速度">▶</button>
+        <button class="sbtn" id="spd-2" data-tip="2倍速">▶▶</button>
+        <button class="sbtn" id="spd-3" data-tip="3倍速">▶▶▶</button>
+      </div>
+      <div id="hint-line"></div>
+      <div id="zoom-controls">
+        <button class="sbtn" id="cam-rot" data-tip="視点回転 (R)">⟲</button>
+        <button class="sbtn" id="cam-in" data-tip="拡大 (+)">＋</button>
+        <button class="sbtn" id="cam-out" data-tip="縮小 (−)">－</button>
+      </div>
+    </div>
+
+    <div id="select-card" class="hidden"></div>
+    <div id="panel-root"></div>
+    <div id="toast-root"></div>
+    <div id="modal-root"></div>
+    <div id="tooltip" class="hidden"></div>
+    <div id="place-bar" class="hidden"></div>
+  </div>
+
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

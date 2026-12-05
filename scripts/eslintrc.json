@@ -1,0 +1,14 @@
+{
+  "env": { "browser": true, "es2022": true },
+  "parserOptions": { "ecmaVersion": 2022, "sourceType": "module" },
+  "rules": {
+    "no-undef": "error",
+    "no-dupe-keys": "error",
+    "no-unreachable": "error",
+    "no-duplicate-case": "error",
+    "no-const-assign": "error",
+    "no-fallthrough": "error",
+    "no-obj-calls": "error",
+    "no-sparse-arrays": "warn"
+  }
+}
